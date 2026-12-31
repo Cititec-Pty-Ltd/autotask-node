@@ -272,9 +272,7 @@ export class EnhancedAutotaskClient {
 
     if (config.enableAutoZoneDetection !== false && config.username) {
       try {
-        logger.info('Auto-detecting Autotask zone', {
-          username: config.username,
-        });
+        logger.info('Auto-detecting Autotask zone');
         primaryZoneConfig = await reliabilitySystem.zoneManager.autoDetectZone(
           config.username
         );

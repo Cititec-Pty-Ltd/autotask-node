@@ -405,7 +405,7 @@ export class QualityAssurance {
 
       // Email validation
       if (field.toLowerCase().includes('email') && typeof value === 'string') {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const emailRegex = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
         if (emailRegex.test(value)) passedChecks++;
         continue;
       }
@@ -848,7 +848,7 @@ export class QualityAssurance {
     if (typeof sample === 'string') {
       if (/^\d{4}-\d{2}-\d{2}/.test(sample)) return 'date';
       if (/^[\d\s\-\+\(\)]+$/.test(sample)) return 'phone';
-      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sample)) return 'email';
+      if (/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(sample)) return 'email';
       return 'string';
     }
     return 'object';

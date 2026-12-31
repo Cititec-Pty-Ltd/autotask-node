@@ -415,7 +415,7 @@ export class MappingEngine extends EventEmitter {
           break;
 
         case 'email':
-          if (value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+          if (value && !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(value)) {
             errors.push({
               field: 'unknown',
               message: 'Invalid email format',
@@ -833,7 +833,7 @@ export class MappingEngine extends EventEmitter {
       if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(firstValue))
         return DataType.DATETIME;
       if (/^\d{4}-\d{2}-\d{2}$/.test(firstValue)) return DataType.DATE;
-      if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(firstValue)) return DataType.EMAIL;
+      if (/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(firstValue)) return DataType.EMAIL;
       if (/^[\+]?[1-9][\d]{0,15}$/.test(firstValue.replace(/\D/g, '')))
         return DataType.PHONE;
     }

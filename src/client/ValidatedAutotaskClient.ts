@@ -6,6 +6,7 @@
 import { AxiosInstance } from 'axios';
 import winston from 'winston';
 import { AutotaskClient } from './AutotaskClient';
+import { removeScriptBlocks } from '../utils/scriptTags';
 import { AutotaskAuth, PerformanceConfig, ApiResponse } from '../types';
 
 export interface ValidatedClientConfig {
@@ -327,10 +328,7 @@ export class ValidatedAutotaskClient {
     Object.keys(sanitized).forEach(key => {
       if (typeof sanitized[key] === 'string') {
         // Remove potential XSS
-        sanitized[key] = sanitized[key].replace(
-          /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi,
-          ''
-        );
+        sanitized[key] = removeScriptBlocks(sanitized[key]);
         sanitized[key] = sanitized[key].replace(/javascript:/gi, '');
       }
     });

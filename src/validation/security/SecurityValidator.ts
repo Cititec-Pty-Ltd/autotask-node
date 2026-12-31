@@ -422,6 +422,7 @@ export class SecurityValidator {
     if (!policy) return result;
 
     for (const field of policy.encryptionRequired) {
+      if (field === '__proto__' || field === 'constructor' || field === 'prototype') continue;
       if (entity[field] !== undefined) {
         if (!this.isEncrypted(entity[field])) {
           if (context.operation === 'create' || context.operation === 'update') {
@@ -468,10 +469,10 @@ export class SecurityValidator {
     const injectionPatterns = [
       { pattern: /(\b(ALTER|CREATE|DELETE|DROP|EXEC(UTE)?|INSERT|MERGE|SELECT|UNION|UPDATE)\b)/gi, type: 'SQL' },
       { pattern: /((\%27)|(\'))((\%6F)|o|(\%4F))((\%72)|r|(\%52))/gi, type: 'SQL' },
-      { pattern: /\b(and|or)\b\s*[^\w\s]*\s*(\w+\s*)*(=|like)/gi, type: 'SQL' },
-      { pattern: /<script[^>]*>.*?<\/script>/gi, type: 'XSS' },
+      { pattern: /\b(?:and|or)\b(?:\s*[^\w\s=]+)?(?:(?!\b(?:and|or)\b)[\w\s])*?(?:=|like)/gi, type: 'SQL' },
+      { pattern: /<script\b[^>]*>?/gi, type: 'XSS' },
       { pattern: /javascript:/gi, type: 'XSS' },
-      { pattern: /on\w+\s*=/gi, type: 'XSS' }
+      { pattern: /\bon\w+\s*=/gi, type: 'XSS' }
     ];
 
     await this.scanObjectForPatterns(entity, injectionPatterns, threats, 'injection');
@@ -484,11 +485,11 @@ export class SecurityValidator {
   private async detectXSSThreats(entity: any): Promise<ThreatInfo[]> {
     const threats: ThreatInfo[] = [];
     const xssPatterns = [
-      { pattern: /<script[^>]*>.*?<\/script>/gi, confidence: 0.9 },
+      { pattern: /<script\b[^>]*>?/gi, confidence: 0.9 },
       { pattern: /javascript:/gi, confidence: 0.8 },
-      { pattern: /on\w+\s*=/gi, confidence: 0.7 },
-      { pattern: /<iframe[^>]*>.*?<\/iframe>/gi, confidence: 0.85 },
-      { pattern: /<object[^>]*>.*?<\/object>/gi, confidence: 0.8 }
+      { pattern: /\bon\w+\s*=/gi, confidence: 0.7 },
+      { pattern: /<iframe\b[^>]*>?/gi, confidence: 0.85 },
+      { pattern: /<object\b[^>]*>?/gi, confidence: 0.8 }
     ];
 
     await this.scanObjectForPatterns(entity, xssPatterns, threats, 'xss');
@@ -600,6 +601,7 @@ export class SecurityValidator {
   ): Promise<void> {
     if (typeof obj === 'string') {
       for (const { pattern, type, confidence } of patterns) {
+        pattern.lastIndex = 0; // these patterns are global, so test() keeps its place
         if (pattern.test(obj)) {
           threats.push({
             type: threatType,

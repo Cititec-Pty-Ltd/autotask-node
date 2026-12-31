@@ -216,7 +216,7 @@ export class OnboardingController {
       }
       if (!customerData.primaryContact.email) {
         errors.push({ field: 'primaryContact.email', message: 'Email is required' });
-      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerData.primaryContact.email)) {
+      } else if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(customerData.primaryContact.email)) {
         errors.push({ field: 'primaryContact.email', message: 'Invalid email format' });
       }
     }

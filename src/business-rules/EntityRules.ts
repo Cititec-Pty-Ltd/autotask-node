@@ -112,7 +112,7 @@ export class CompanyBusinessRules {
       new PatternRule(
         'company.website.format',
         'webSiteURL',
-        /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/,
+        /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})[/\w .-]*$/,
         'Invalid website URL format',
         {
           description: 'Validates company website URL',

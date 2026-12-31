@@ -83,7 +83,6 @@ async function main() {
   let envContent = fs.readFileSync(envExamplePath, 'utf8');
 
   // Replace values
-  envContent = envContent.replace('SKIP_INTEGRATION_TESTS=false', 'SKIP_INTEGRATION_TESTS=false');
   envContent = envContent.replace('TEST_ENVIRONMENT=production-readonly', `TEST_ENVIRONMENT=${environment}`);
   envContent = envContent.replace('AUTOTASK_USERNAME=your-username@company.com', `AUTOTASK_USERNAME=${username}`);
   envContent = envContent.replace('AUTOTASK_INTEGRATION_CODE=your-integration-code', `AUTOTASK_INTEGRATION_CODE=${integrationCode}`);

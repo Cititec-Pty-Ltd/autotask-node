@@ -316,8 +316,14 @@ export class CacheKeyGenerator {
    * Normalize endpoint by removing variable parts
    */
   private normalizeEndpoint(endpoint: string): string {
+    // Trim slashes with a loop: /\/+$/ is slow on long runs of slashes
+    let start = 0;
+    let end = endpoint.length;
+    while (start < end && endpoint[start] === '/') start++;
+    while (end > start && endpoint[end - 1] === '/') end--;
+
     return endpoint
-      .replace(/^\/+|\/+$/g, '') // Remove leading/trailing slashes
+      .slice(start, end)
       .replace(/\/v\d+\//, '/') // Remove version
       .replace(/\/\d+/g, '/{id}') // Replace IDs with placeholder
       .replace(/\/[a-f0-9-]{36}/gi, '/{uuid}') // Replace UUIDs

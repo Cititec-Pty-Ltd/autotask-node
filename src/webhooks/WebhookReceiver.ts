@@ -7,6 +7,7 @@ import { createServer, Server } from 'http';
 import { createHmac, timingSafeEqual } from 'crypto';
 import winston from 'winston';
 import rateLimit from 'express-rate-limit';
+import { removeScriptBlocks } from '../utils/scriptTags';
 import {
   WebhookConfig,
   WebhookRequest,
@@ -577,10 +578,7 @@ export class WebhookReceiver {
     // Basic payload sanitization
     // This is a simplified implementation - in production, you'd want more comprehensive sanitization
     if (typeof payload === 'string') {
-      return payload.replace(
-        /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi,
-        ''
-      );
+      return removeScriptBlocks(payload);
     }
 
     if (Array.isArray(payload)) {

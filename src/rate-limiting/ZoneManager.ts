@@ -295,7 +295,7 @@ export class ZoneManager extends EventEmitter {
    */
   async autoDetectZone(username: string): Promise<ZoneConfiguration | null> {
     try {
-      this.logger.info('Auto-detecting zone for username', { username });
+      this.logger.info('Auto-detecting zone');
 
       const response = await axios.get(
         `https://webservices.autotask.net/ATServicesRest/V1.0/zoneInformation?user=${encodeURIComponent(username)}`,
@@ -317,14 +317,16 @@ export class ZoneManager extends EventEmitter {
       };
 
       this.logger.info('Zone auto-detected successfully', {
-        username,
         zoneId,
         apiUrl: config.apiUrl,
       });
 
       return config;
     } catch (error) {
-      this.logger.error('Failed to auto-detect zone', { username, error });
+      // The request URL holds the API username, so log only the message
+      this.logger.error('Failed to auto-detect zone', {
+        error: error instanceof Error ? error.message : String(error),
+      });
       return null;
     }
   }

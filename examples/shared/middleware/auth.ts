@@ -39,8 +39,7 @@ export function apiKeyAuth(validApiKeys?: string[]) {
     if (!keys.includes(apiKey)) {
       logger.warn('Invalid API key used', { 
         path: req.path, 
-        ip: req.ip,
-        apiKey: apiKey.substring(0, 8) + '...' // Log only first 8 chars for security
+        ip: req.ip
       });
       return sendUnauthorized(res, 'Invalid API key');
     }

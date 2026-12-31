@@ -29,6 +29,9 @@ describe('removeScriptBlocks', () => {
     ['<script>unclosed', '&lt;script>unclosed'],
     ['<scr<script></script>ipt>alert(1)', '&lt;script>alert(1)'],
     ['<script>const x="</script-x>";</script>', ''],
+    [`<script>1</script x='><img src=x onerror=alert(1)>'>end`, 'end'],
+    [`<script>1</script x="never closed><b>`, ''],
+    [`<script>1</script it's>end`, 'end'],
     ['plain <b>text</b>', 'plain <b>text</b>'],
   ])('%j -> %j', (input, expected) => {
     expect(removeScriptBlocks(input)).toBe(expected);

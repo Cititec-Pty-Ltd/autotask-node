@@ -22,10 +22,34 @@ export function removeScriptBlocks(text: string): string {
     if (!end) break;
 
     result += text.slice(position, start.index);
-    const tagEnd = text.indexOf('>', end.index);
-    position = tagEnd === -1 ? text.length : tagEnd + 1;
+    position = findTagEnd(text, end.index);
   }
 
   result += text.slice(position);
   return result.replace(/<(?=\/?script\b)/gi, '&lt;');
+}
+
+/**
+ * Position just after the tag starting at `start`. A `>` inside a quoted
+ * attribute value doesn't end the tag. An unfinished tag runs to the end.
+ */
+function findTagEnd(text: string, start: number): number {
+  let afterEquals = false;
+
+  for (let i = start; i < text.length; i++) {
+    const char = text[i];
+    if (char === '>') return i + 1;
+    if (afterEquals && (char === '"' || char === "'")) {
+      const quoteEnd = text.indexOf(char, i + 1);
+      if (quoteEnd === -1) return text.length;
+      i = quoteEnd;
+      afterEquals = false;
+    } else if (char === '=') {
+      afterEquals = true;
+    } else if (!/\s/.test(char)) {
+      afterEquals = false;
+    }
+  }
+
+  return text.length;
 }

@@ -7,8 +7,8 @@
  * a removed block joins up, has its `<` escaped so it can't be read as a tag.
  */
 export function removeScriptBlocks(text: string): string {
-  const open = /<script(?=[\s/>]|$)/gi;
-  const close = /<\/script(?=[\s/>]|$)/gi;
+  const open = /<script(?=[\t\n\f\r />]|$)/gi;
+  const close = /<\/script(?=[\t\n\f\r />]|$)/gi;
   let result = '';
   let position = 0;
 
@@ -46,7 +46,7 @@ function findTagEnd(text: string, start: number): number {
       afterEquals = false;
     } else if (char === '=') {
       afterEquals = true;
-    } else if (!/\s/.test(char)) {
+    } else if (!/[\t\n\f\r ]/.test(char)) {
       afterEquals = false;
     }
   }

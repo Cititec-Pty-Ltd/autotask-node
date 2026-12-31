@@ -32,6 +32,8 @@ describe('removeScriptBlocks', () => {
     [`<script>1</script x='><img src=x onerror=alert(1)>'>end`, 'end'],
     [`<script>1</script x="never closed><b>`, ''],
     [`<script>1</script it's>end`, 'end'],
+    // A no-break space doesn't end a tag name, so this isn't an end tag
+    ['<script>const x="</script\u00a0>";</script>', ''],
     ['plain <b>text</b>', 'plain <b>text</b>'],
   ])('%j -> %j', (input, expected) => {
     expect(removeScriptBlocks(input)).toBe(expected);

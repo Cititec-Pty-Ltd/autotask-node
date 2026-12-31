@@ -469,10 +469,10 @@ export class SecurityValidator {
     const injectionPatterns = [
       { pattern: /(\b(ALTER|CREATE|DELETE|DROP|EXEC(UTE)?|INSERT|MERGE|SELECT|UNION|UPDATE)\b)/gi, type: 'SQL' },
       { pattern: /((\%27)|(\'))((\%6F)|o|(\%4F))((\%72)|r|(\%52))/gi, type: 'SQL' },
-      { pattern: /\b(?:and|or)\b(?:\s{0,50}[^\w\s=]{1,20})?[\w\s]{0,200}(?:=|like)/gi, type: 'SQL' },
+      { pattern: /\b(?:and|or)\b(?:\s*[^\w\s=]+)?(?:(?!\b(?:and|or)\b)[\w\s])*?(?:=|like)/gi, type: 'SQL' },
       { pattern: /<script\b[^>]*>?/gi, type: 'XSS' },
       { pattern: /javascript:/gi, type: 'XSS' },
-      { pattern: /on\w{1,40}\s{0,20}=/gi, type: 'XSS' }
+      { pattern: /\bon\w+\s*=/gi, type: 'XSS' }
     ];
 
     await this.scanObjectForPatterns(entity, injectionPatterns, threats, 'injection');
@@ -487,7 +487,7 @@ export class SecurityValidator {
     const xssPatterns = [
       { pattern: /<script\b[^>]*>?/gi, confidence: 0.9 },
       { pattern: /javascript:/gi, confidence: 0.8 },
-      { pattern: /on\w{1,40}\s{0,20}=/gi, confidence: 0.7 },
+      { pattern: /\bon\w+\s*=/gi, confidence: 0.7 },
       { pattern: /<iframe\b[^>]*>?/gi, confidence: 0.85 },
       { pattern: /<object\b[^>]*>?/gi, confidence: 0.8 }
     ];

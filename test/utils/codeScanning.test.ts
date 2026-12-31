@@ -28,6 +28,7 @@ describe('removeScriptBlocks', () => {
     ['<SCRIPT src=x>a\nb</SCRIPT\t>', ''],
     ['<script>unclosed', '&lt;script>unclosed'],
     ['<scr<script></script>ipt>alert(1)', '&lt;script>alert(1)'],
+    ['<script>const x="</script-x>";</script>', ''],
     ['plain <b>text</b>', 'plain <b>text</b>'],
   ])('%j -> %j', (input, expected) => {
     expect(removeScriptBlocks(input)).toBe(expected);
@@ -42,6 +43,14 @@ describe('threat scanning', () => {
       expect(threats.length).toBeGreaterThan(0);
     }
   );
+
+  it('finds padded event handlers and conditions', async () => {
+    const pad = ' '.repeat(5000);
+    const handler = `<img src=x onerror${pad}=alert(1)>`;
+    expect((await validator.detectXSSThreats({ a: handler })).length).toBe(1);
+    const sql = await validator.detectInjectionThreats({ a: `or${pad}1=1` });
+    expect(sql.length).toBe(1);
+  });
 
   it('finds a match in every field, not just the first', async () => {
     const entity = { a: 'some text <script>1</script>', b: '<script>2</script>' };
@@ -70,6 +79,7 @@ describe('long crafted input', () => {
     ['encoded slashes', '<' + '%2f'.repeat(n)],
     ['open tags', '<script'.repeat(n)],
     ['angle brackets', '<'.repeat(n)],
+    ['encoded tags', '%3C'.repeat(n)],
     ['repeated on', 'on'.repeat(n)],
     ['or words', 'or '.repeat(n)],
     ['and then spaces', 'and' + ' '.repeat(n) + '!'],

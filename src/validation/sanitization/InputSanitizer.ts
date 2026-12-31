@@ -587,9 +587,9 @@ export class InputSanitizer {
     this.sqlInjectionPatterns = [
       /(\b(ALTER|CREATE|DELETE|DROP|EXEC(UTE)?|INSERT|MERGE|SELECT|UNION|UPDATE)\b)/gi,
       /((\%27)|(\'))((\%6F)|o|(\%4F))((\%72)|r|(\%52))/gi,
-      /(?:%3C|<)[/a-z0-9%]{1,100}(?:%3E|>)/gi,
+      /(?:%3C|<)(?:(?!%3C)[/a-z0-9%])+(?:%3E|>)/gi,
       /((\%3C)|<)((\%69)|i|(\%49))((\%6D)|m|(\%4D))((\%67)|g|(\%47))/gi,
-      /\b(?:and|or)\b(?:\s{0,50}[^\w\s=]{1,20})?[\w\s]{0,200}(?:=|like)/gi,
+      /\b(?:and|or)\b(?:\s*[^\w\s=]+)?(?:(?!\b(?:and|or)\b)[\w\s])*?(?:=|like)/gi,
       /\b(union\s+(all\s+)?select|insert\s+into|delete\s+from|update\s+\w+\s+set)/gi
     ];
 
@@ -597,7 +597,7 @@ export class InputSanitizer {
     this.xssPatterns = [
       /<script\b[^>]*>?/gi,
       /javascript:/gi,
-      /on\w{1,40}\s{0,20}=/gi,
+      /\bon\w+\s*=/gi,
       /<iframe\b[^>]*>?/gi,
       /<object\b[^>]*>?/gi,
       /<embed\b[^>]*>?/gi,

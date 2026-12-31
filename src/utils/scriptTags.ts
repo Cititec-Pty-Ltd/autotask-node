@@ -7,8 +7,8 @@
  * a removed block joins up, has its `<` escaped so it can't be read as a tag.
  */
 export function removeScriptBlocks(text: string): string {
-  const open = /<script\b/gi;
-  const close = /<\/script\b/gi;
+  const open = /<script(?=[\s/>]|$)/gi;
+  const close = /<\/script(?=[\s/>]|$)/gi;
   let result = '';
   let position = 0;
 
